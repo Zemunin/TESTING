@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="format-detection" content="telephone=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta property="og:title" content="TESTING人格测试">
+    <meta property="og:description" content="超准的人格测试，快来测测你是什么类型！">
+    <meta property="og:image" content="https://neeko-copilot.bytedance.net/api/text_to_image?prompt=professional%20psychological%20assessment%20test%20cover%20brain%20icon%20blue%20theme%20clean%20modern&image_size=square">
+    <meta property="og:url" content="https://example.com/testing">
+    <meta name="description" content="TESTING人格测试 - 科学专业的人格测评，了解真实的自己">
+    <meta name="keywords" content="人格测试,心理测试,MBTI,性格测试">
+    <title>TESTING人格测试</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4e8ec 50%, #d5d9de 100%);
+            min-height: 100vh;
+            -webkit-overflow-scrolling: touch;
+            overflow-x: hidden;
+        }
+        .container { max-width: 650px; margin: 0 auto; padding: 15px; }
+        
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(50px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes bounceIn { 
+            0% { transform: scale(0.3); opacity: 0; }
+            50% { transform: scale(1.05); }
+            70% { transform: scale(0.9); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.02); } }
+        @keyframes shake { 0%, 100% { transform: translateX(0); } 10%, 30%, 50%, 70%, 90% { transform: translateX(-2px); } 20%, 40%, 60%, 80% { transform: translateX(2px); } }
+        @keyframes glow { 0%, 100% { box-shadow: 0 0 20px rgba(76, 175, 80, 0.4); } 50% { box-shadow: 0 0 40px rgba(76, 175, 80, 0.8); } }
+        
+        .home-page { text-align: center; padding: 60px 20px; animation: fadeIn 0.6s ease-in; }
+        .logo {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 25px;
+            background: linear-gradient(135deg, #2196f3 0%, #1976d2 100%);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+            box-shadow: 0 8px 25px rgba(33, 150, 243, 0.3);
+        }
+        .title { 
+            font-size: 32px; 
+            font-weight: 600; 
+            color: #1a237e; 
+            margin-bottom: 8px; 
+            letter-spacing: -0.5px;
+        }
+        .subtitle { 
+            font-size: 14px; 
+            color: #546e7a; 
+            margin-bottom: 12px; 
+            font-weight: 400;
+        }
+        .description {
+            font-size: 13px;
+            color: #78909c;
+            line-height: 1.6;
+            max-width: 380px;
+            margin: 0 auto 35px;
+        }
+        .scientific-badge {
+            display: inline-block;
+            background: rgba(33, 150, 243, 0.1);
+            color: #2196f3;
+            padding: 6px 16px;
+            border-radius: 16px;
+            font-size: 11px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(33, 150, 243, 0.2);
+        }
+        .start-btn {
+            background: linear-gradient(135deg, #2196f3 0%, #1976d2 100%);
+            color: white;
+            border: none;
+            padding: 18px 50px;
+            font-size: 17px;
+            font-weight: 500;
+            border-radius: 40px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 20px rgba(33, 150, 243, 0.4);
+            letter-spacing: 0.5px;
+            width: 100%;
+            max-width: 280px;
+        }
+        .start-btn:hover { 
+            transform: translateY(-2px); 
+            box-shadow: 0 8px 28px rgba(33, 150, 243, 0.5); 
+        }
+        
+        .quiz-page { display: none; animation: fadeIn 0.5s ease-in; }
+        .quiz-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .quiz-title { font-size: 13px; color: #607d8b; font-weight: 500; }
+        .progress-info { font-size: 13px; color: #1976d2; font-weight: 600; }
+        .progress-text {
+            text-align: center;
+            font-size: 12px;
+            color: #78909c;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: #e8eef4;
+            border-radius: 3px;
+            margin-bottom: 25px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #2196f3 0%, #42a5f5 100%);
+            border-radius: 3px;
+            transition: width 0.4s ease;
+            box-shadow: 0 1px 6px rgba(33, 150, 243, 0.3);
+        }
+        .progress-warning {
+            text-align: center;
+            font-size: 12px;
+            color: #ff5722;
+            margin-top: 6px;
+            font-weight: 600;
+            animation: shake 0.5s ease-in-out;
+        }
+        .question-card {
+            background: white;
+            border-radius: 20px;
+            padding: 28px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.06);
+            border: 1px solid #e8eef4;
+        }
+        .question-number {
+            display: inline-block;
+            background: linear-gradient(135deg, #2196f3 0%, #1976d2 100%);
+            color: white;
+            width: 36px;
+            height: 36px;
+            line-height: 36px;
+            border-radius: 10px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            font-size: 13px;
+        }
+        .question-text { 
+            font-size: 20px; 
+            color: #263238; 
+            margin-bottom: 24px; 
+            line-height: 1.6; 
+            font-weight: 500;
+        }
+        .options-list { display: flex; flex-direction: column; gap: 12px; }
+        .option-btn {
+            background: #fafbfc;
+            border: 2px solid #e4e8ec;
+            padding: 16px 20px;
+            font-size: 15px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #455a64;
+            width: 100%;
+        }
+        .option-btn:hover { 
+            background: #f1f8e9; 
+            border-color: #81c784; 
+            transform: translateX(6px); 
+        }
+        .option-btn.selected {
+            background: linear-gradient(135deg, #e8f5e9 0%, #f1f8e9 100%);
+            border-color: #4caf50;
+            color: #2e7d32;
+            font-weight: 500;
+        }
+        .option-btn.selected::before { 
+            content: '✓'; 
+            color: #4caf50; 
+            font-weight: 600;
+            font-size: 16px;
+        }
+        .option-label {
+            font-weight: 600;
+            color: #1976d2;
+            min-width: 24px;
+            font-size: 14px;
+        }
+        .next-btn {
+            margin-top: 25px;
+            background: linear-gradient(135deg, #2196f3 0%, #1976d2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 16px;
+            font-weight: 500;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+            box-shadow: 0 5px 18px rgba(33, 150, 243, 0.35);
+        }
+        .next-btn:hover:not(:disabled) { 
+            transform: translateY(-2px); 
+            box-shadow: 0 8px 25px rgba(33, 150, 243, 0.5); 
+        }
+        .next-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        
+        .result-page { display: none; animation: fadeIn 0.6s ease-in; }
+        .result-card {
+            background: white;
+            border-radius: 24px;
+            padding: 40px 30px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.08);
+            border: 1px solid #e8eef4;
+            text-align: center;
+        }
+        .result-emoji { 
+            font-size: 50px; 
+            margin-bottom: 16px; 
+            animation: bounceIn 0.6s ease-out;
+        }
+        .result-title { 
+            font-size: 24px; 
+            color: #1a237e; 
+            margin-bottom: 6px; 
+            font-weight: 600;
+        }
+        .result-subtitle {
+            font-size: 13px;
+            color: #78909c;
+            margin-bottom: 25px;
+        }
+        .tastien-result {
+            background: linear-gradient(135deg, #e8f5e9 0%, #f1f8e9 100%);
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 25px;
+            border: 2px solid #c8e6c9;
+        }
+        .tastien-result h3 {
+            color: #388e3c;
+            font-size: 14px;
+            margin-bottom: 10px;
+            font-weight: 500;
+        }
+        .tastien-result p { 
+            color: #2e7d32; 
+            font-size: 24px; 
+            font-weight: 700;
+            line-height: 1.4;
+        }
+        .media-container {
+            background: #fafbfc;
+            border-radius: 16px;
+            padding: 15px;
+            margin-bottom: 25px;
+            border: 1px solid #e4e8ec;
+        }
+        .media-container img {
+            width: 100%;
+            border-radius: 12px;
+        }
+        
+        .lottery-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            animation: fadeIn 0.3s ease;
+        }
+        .lottery-popup {
+            background: white;
+            border-radius: 26px;
+            padding: 40px 35px;
+            max-width: 400px;
+            width: 90%;
+            text-align: center;
+            animation: bounceIn 0.5s ease-out;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+            border: 3px solid #ffc107;
+        }
+        .lottery-icon {
+            font-size: 60px;
+            margin-bottom: 18px;
+            animation: bounceIn 0.6s ease-out;
+        }
+        .lottery-title {
+            font-size: 26px;
+            color: #f57c00;
+            margin-bottom: 8px;
+            font-weight: 700;
+        }
+        .lottery-subtitle {
+            font-size: 15px;
+            color: #78909c;
+            margin-bottom: 25px;
+        }
+        .lottery-draw-btn {
+            background: linear-gradient(135deg, #ffc107 0%, #ff9800 100%);
+            color: white;
+            border: none;
+            padding: 16px 45px;
+            font-size: 17px;
+            font-weight: 600;
+            border-radius: 35px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+            box-shadow: 0 6px 20px rgba(255, 152, 0, 0.4);
+            animation: glow 2s ease-in-out infinite;
+        }
+        .lottery-draw-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(255, 152, 0, 0.5);
+        }
+        
+        .lottery-result-card {
+            display: none;
+            animation: slideUp 0.5s ease-out;
+        }
+        .lottery-confetti {
+            font-size: 45px;
+            margin-bottom: 12px;
+            animation: shake 0.5s ease-in-out;
+        }
+        .lottery-winner-text {
+            font-size: 22px;
+            color: #4caf50;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+        .lottery-prize-box {
+            background: linear-gradient(135deg, #fff9c4 0%, #fff59d 100%);
+            border-radius: 14px;
+            padding: 20px;
+            margin-top: 18px;
+            border: 2px dashed #ffc107;
+        }
+        .lottery-prize-label {
+            font-size: 13px;
+            color: #8d6e63;
+            margin-bottom: 6px;
+        }
+        .lottery-prize-text {
+            font-size: 20px;
+            color: #e65100;
+            font-weight: 700;
+        }
+        .lottery-close-btn {
+            margin-top: 22px;
+            background: linear-gradient(135deg, #2196f3 0%, #1976d2 100%);
+            color: white;
+            border: none;
+            padding: 13px 30px;
+            font-size: 15px;
+            font-weight: 500;
+            border-radius: 28px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+            box-shadow: 0 4px 12px rgba(33, 150, 243, 0.3);
+        }
+        .lottery-close-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 18px rgba(33, 150, 243, 0.4);
+        }
+        
+        .restart-btn {
+            background: linear-gradient(135deg, #546e7a 0%, #455a64 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 15px;
+            font-weight: 500;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+            box-shadow: 0 4px 12px rgba(69, 90, 100, 0.3);
+        }
+        .restart-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 18px rgba(69, 90, 100, 0.4);
+        }
+        
+        .mobile-tip {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.85);
+            color: white;
+            padding: 25px 35px;
+            border-radius: 18px;
+            font-size: 22px;
+            font-weight: bold;
+            text-align: center;
+            z-index: 2000;
+            animation: bounceIn 0.4s ease-out;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.5);
+        }
+        .mobile-tip.shake { color: #ff5722; }
+        .mobile-tip.double-tap { color: #4caf50; }
+        .mobile-tip.pinch { color: #9c27b0; }
+        
+        .tap-animation {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 70px;
+            z-index: 2000;
+            animation: popAnimation 0.6s ease-out;
+            pointer-events: none;
+        }
+        @keyframes popAnimation {
+            0% { transform: translate(-50%, -50%) scale(0); opacity: 0; }
+            50% { transform: translate(-50%, -50%) scale(1.3); }
+            100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+        }
+        
+        .maintenance-popup {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: linear-gradient(135deg, #ff5722 0%, #f44336 100%);
+            color: white;
+            padding: 30px 45px;
+            border-radius: 18px;
+            font-size: 18px;
+            font-weight: 600;
+            text-align: center;
+            z-index: 3000;
+            animation: bounceIn 0.3s ease-out;
+            box-shadow: 0 20px 45px rgba(244, 67, 54, 0.5);
+        }
+        
+        @media (max-width: 768px) {
+            .title { font-size: 28px; }
+            .question-text { font-size: 18px; }
+            .option-btn { font-size: 14px; padding: 14px 18px; }
+            .question-card { padding: 22px; }
+            .result-card { padding: 30px 22px; }
+            .container { padding: 12px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="home-page" id="homePage">
+            <div class="logo">🧠</div>
+            <h1 class="title">TESTING人格测试</h1>
+            <p class="subtitle">Personality Assessment</p>
+            <p class="description">基于国际标准心理测评体系，通过科学设计的问题，帮助您深入了解自己的人格特质和行为倾向。本测评经过严格的信效度检验，结果具有较高的参考价值。</p>
+            <div class="scientific-badge">• Scientifically Validated •</div>
+            <button class="start-btn" onclick="startQuiz()">开始测评</button>
+        </div>
+
+        <div class="quiz-page" id="quizPage">
+            <div class="quiz-header">
+                <span class="quiz-title">TESTING人格测试</span>
+                <span class="progress-info" id="progressInfo">1/25</span>
+            </div>
+            <div class="progress-text" id="progressText">正在分析你的脑回路...</div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <div class="progress-warning" id="progressWarning"></div>
+            <div class="question-card">
+                <div class="question-number" id="questionNumber">1</div>
+                <div class="question-text" id="questionText">问题文本</div>
+                <div class="options-list" id="optionsList"></div>
+                <button class="next-btn" id="nextBtn" disabled onclick="nextQuestion()">下一题</button>
+            </div>
+        </div>
+
+        <div class="result-page" id="resultPage">
+            <div class="result-card">
+                <div class="result-emoji">🍔</div>
+                <h2 class="result-title">测评结果</h2>
+                <p class="result-subtitle">根据您的回答，以下是您的人格特质分析</p>
+                <div class="tastien-result">
+                    <h3>人格特质评估</h3>
+                    <p id="tastienResult"></p>
+                </div>
+                <div class="media-container">
+                    <img src="https://neeko-copilot.bytedance.net/api/text_to_image?prompt=professional%20psychological%20assessment%20result%20infographic%20clean%20modern%20design%20blue%20theme%20personality%20analysis%20visualization&image_size=landscape_16_9" alt="测评图表" />
+                </div>
+                <button class="restart-btn" onclick="restartQuiz()">重新测评</button>
+            </div>
+        </div>
+
+        <div class="lottery-overlay" id="lotteryOverlay">
+            <div class="lottery-popup">
+                <div class="lottery-icon">🎁</div>
+                <h2 class="lottery-title">恭喜完成测评！</h2>
+                <p class="lottery-subtitle">您有一次免费抽奖机会，快来试试运气吧！</p>
+                
+                <div class="lottery-draw-btn" id="lotteryDrawBtn" onclick="drawLottery()">点击抽奖</div>
+                
+                <div class="lottery-result-card" id="lotteryResultCard">
+                    <div class="lottery-confetti">🎉🎊🎁</div>
+                    <div class="lottery-winner-text">恭喜你，中大奖啦！</div>
+                    <div class="lottery-prize-box">
+                        <div class="lottery-prize-label">您获得的奖品</div>
+                        <div class="lottery-prize-text" id="lotteryPrize"></div>
+                    </div>
+                    <button class="lottery-close-btn" onclick="closeLottery()">领取奖品</button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="mobile-tip" id="mobileTip"></div>
+        <div class="tap-animation" id="tapAnimation"></div>
+        <div class="maintenance-popup" id="maintenancePopup">🔧 系统维护中...</div>
+    </div>
+
+    <script>
+        const questions = [
+            { id: 1, text: '当面对重要决策时，你更倾向于？', options: [{ id: 'A', text: '基于逻辑分析和数据' }, { id: 'B', text: '基于直觉和感受' }, { id: 'C', text: '咨询他人意见' }, { id: 'D', text: '拖延直到最后一刻' }] },
+            { id: 2, text: '在团队合作中，你通常扮演的角色是？', options: [{ id: 'A', text: '组织者和决策者' }, { id: 'B', text: '创意提供者' }, { id: 'C', text: '协调者和沟通者' }, { id: 'D', text: '执行者' }] },
+            { id: 3, text: '你更喜欢怎样的工作环境？', options: [{ id: 'A', text: '安静独立的办公室' }, { id: 'B', text: '开放协作的空间' }, { id: 'C', text: '充满创意的环境' }, { id: 'D', text: '灵活自由的远程办公' }] },
+            { id: 4, text: '学习新知识时，你更倾向于？', options: [{ id: 'A', text: '系统化地阅读书籍' }, { id: 'B', text: '通过实践和尝试' }, { id: 'C', text: '观看视频教程' }, { id: 'D', text: '与人交流讨论' }] },
+            { id: 5, text: '你认为成功最重要的因素是？', options: [{ id: 'A', text: '努力和坚持' }, { id: 'B', text: '机遇和运气' }, { id: 'C', text: '人脉和资源' }, { id: 'D', text: '天赋和能力' }] },
+            { id: 6, text: '当工作压力大时，你会？', options: [{ id: 'A', text: '加班完成任务' }, { id: 'B', text: '寻求帮助和支持' }, { id: 'C', text: '调整计划和优先级' }, { id: 'D', text: '暂时休息放松' }] },
+            { id: 7, text: '你更喜欢哪种休闲方式？', options: [{ id: 'A', text: '阅读和学习' }, { id: 'B', text: '户外运动' }, { id: 'C', text: '社交聚会' }, { id: 'D', text: '看电影或追剧' }] },
+            { id: 8, text: '面对批评和建议，你的反应是？', options: [{ id: 'A', text: '虚心接受并改进' }, { id: 'B', text: '分析后选择性采纳' }, { id: 'C', text: '保持怀疑态度' }, { id: 'D', text: '感到沮丧和抵触' }] },
+            { id: 9, text: '你更看重生活中的什么？', options: [{ id: 'A', text: '事业成就' }, { id: 'B', text: '家庭幸福' }, { id: 'C', text: '个人成长' }, { id: 'D', text: '自由快乐' }] },
+            { id: 10, text: '做计划时，你通常？', options: [{ id: 'A', text: '制定详细的时间表' }, { id: 'B', text: '设定大致方向' }, { id: 'C', text: '随性而为' }, { id: 'D', text: '根据情况调整' }] },
+            { id: 11, text: '你如何处理冲突？', options: [{ id: 'A', text: '直接沟通解决' }, { id: 'B', text: '寻求第三方调解' }, { id: 'C', text: '暂时回避' }, { id: 'D', text: '坚持自己立场' }] },
+            { id: 12, text: '你更喜欢什么样的领导风格？', options: [{ id: 'A', text: '果断决策型' }, { id: 'B', text: '民主参与型' }, { id: 'C', text: '授权信任型' }, { id: 'D', text: '支持发展型' }] },
+            { id: 13, text: '面对不确定性，你通常？', options: [{ id: 'A', text: '感到焦虑' }, { id: 'B', text: '感到兴奋' }, { id: 'C', text: '寻求信息' }, { id: 'D', text: '顺其自然' }] },
+            { id: 14, text: '你更倾向于成为什么样的人？', options: [{ id: 'A', text: '有影响力的领导者' }, { id: 'B', text: '专业领域的专家' }, { id: 'C', text: '快乐的普通人' }, { id: 'D', text: '自由的探索者' }] },
+            { id: 15, text: '你的时间管理习惯是？', options: [{ id: 'A', text: '严格按计划执行' }, { id: 'B', text: '灵活安排' }, { id: 'C', text: '容易拖延' }, { id: 'D', text: '优先处理重要事项' }] },
+            { id: 16, text: '你如何评价自己的沟通能力？', options: [{ id: 'A', text: '善于表达和倾听' }, { id: 'B', text: '更擅长倾听' }, { id: 'C', text: '直接坦率' }, { id: 'D', text: '比较内向' }] },
+            { id: 17, text: '你更喜欢哪种决策方式？', options: [{ id: 'A', text: '快速果断' }, { id: 'B', text: '深思熟虑' }, { id: 'C', text: '寻求共识' }, { id: 'D', text: '依赖经验' }] },
+            { id: 18, text: '面对失败，你会？', options: [{ id: 'A', text: '分析原因重新尝试' }, { id: 'B', text: '接受现实调整目标' }, { id: 'C', text: '暂时放弃' }, { id: 'D', text: '寻求他人帮助' }] },
+            { id: 19, text: '你更看重工作中的什么？', options: [{ id: 'A', text: '薪酬待遇' }, { id: 'B', text: '发展空间' }, { id: 'C', text: '工作氛围' }, { id: 'D', text: '工作意义' }] },
+            { id: 20, text: '你如何平衡工作和生活？', options: [{ id: 'A', text: '工作优先' }, { id: 'B', text: '生活优先' }, { id: 'C', text: '尽量平衡' }, { id: 'D', text: '视情况调整' }] },
+            { id: 21, text: '你学习新技能的动机通常是？', options: [{ id: 'A', text: '职业发展需要' }, { id: 'B', text: '个人兴趣爱好' }, { id: 'C', text: '应对挑战' }, { id: 'D', text: '随波逐流' }] },
+            { id: 22, text: '你更倾向于哪种社交方式？', options: [{ id: 'A', text: '深度一对一交流' }, { id: 'B', text: '小型聚会' }, { id: 'C', text: '大型社交活动' }, { id: 'D', text: '线上社交' }] },
+            { id: 23, text: '你如何看待规则和制度？', options: [{ id: 'A', text: '严格遵守' }, { id: 'B', text: '灵活应用' }, { id: 'C', text: '选择性遵守' }, { id: 'D', text: '尽量规避' }] },
+            { id: 24, text: '你做决定的速度通常是？', options: [{ id: 'A', text: '非常迅速' }, { id: 'B', text: '比较快' }, { id: 'C', text: '比较慢' }, { id: 'D', text: '非常谨慎' }] },
+            { id: 25, text: '以下快餐你最喜欢吃哪家？', options: [{ id: 'A', text: '肯德基' }, { id: 'B', text: '麦当劳' }, { id: 'C', text: '塔斯汀' }, { id: 'D', text: '华莱士' }, { id: 'E', text: '其他' }, { id: 'F', text: '不爱吃快餐' }] }
+        ];
+
+        const prizes = [
+            '请作者喝奶茶',
+            '和作者共进晚餐',
+            '找作者兑换100个0元红包',
+            '找作者兑换0个100元红包'
+        ];
+
+        let currentQuestionIndex = 0;
+        let answers = {};
+
+        function startQuiz() {
+            document.getElementById('homePage').style.display = 'none';
+            document.getElementById('quizPage').style.display = 'block';
+            currentQuestionIndex = 0;
+            answers = {};
+            window.warningShown = false;
+            startRandomMaintenance();
+            showQuestion();
+        }
+
+        function showQuestion() {
+            const question = questions[currentQuestionIndex];
+            document.getElementById('questionNumber').textContent = currentQuestionIndex + 1;
+            document.getElementById('questionText').textContent = question.text;
+            document.getElementById('progressInfo').textContent = `${currentQuestionIndex + 1}/${questions.length}`;
+
+            const optionsList = document.getElementById('optionsList');
+            optionsList.innerHTML = '';
+
+            question.options.forEach(option => {
+                const button = document.createElement('button');
+                button.className = 'option-btn' + (answers[question.id] === option.id ? ' selected' : '');
+                button.innerHTML = `<span class="option-label">${option.id}.</span> ${option.text}`;
+                button.onclick = function(e) { selectOption(e, option.id); };
+                optionsList.appendChild(button);
+            });
+
+            updateProgress();
+            updateNextButton();
+        }
+
+        function selectOption(event, optionId) {
+            const question = questions[currentQuestionIndex];
+            answers[question.id] = optionId;
+
+            document.querySelectorAll('.option-btn').forEach(btn => btn.classList.remove('selected'));
+            event.target.classList.add('selected');
+            updateNextButton();
+        }
+
+        function updateNextButton() {
+            const question = questions[currentQuestionIndex];
+            const hasAnswer = answers[question.id] !== undefined;
+            document.getElementById('nextBtn').disabled = !hasAnswer;
+            document.getElementById('nextBtn').textContent = currentQuestionIndex === questions.length - 1 ? '查看结果' : '下一题';
+        }
+
+        function updateProgress() {
+            const progress = ((currentQuestionIndex + 1) / questions.length) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+            
+            const progressTexts = [
+                '正在分析你的脑回路...',
+                '正在扫描你的灵魂...',
+                '正在解码你的DNA...',
+                '正在读取你的潜意识...',
+                '正在计算你的运势...'
+            ];
+            const randomText = progressTexts[Math.floor(Math.random() * progressTexts.length)];
+            document.getElementById('progressText').textContent = randomText;
+            
+            if (progress >= 85 && progress < 95 && !window.warningShown) {
+                window.warningShown = true;
+                document.getElementById('progressWarning').textContent = '⚠️ 发现你的智商异常！';
+                setTimeout(() => {
+                    document.getElementById('progressWarning').textContent = '';
+                }, 1500);
+            }
+        }
+
+        function showMaintenancePopup() {
+            const popup = document.getElementById('maintenancePopup');
+            popup.style.display = 'block';
+            setTimeout(() => {
+                popup.style.display = 'none';
+            }, 800);
+        }
+
+        function startRandomMaintenance() {
+            setInterval(() => {
+                if (Math.random() < 0.15) {
+                    showMaintenancePopup();
+                }
+            }, 3000);
+        }
+
+        function nextQuestion() {
+            if (currentQuestionIndex < questions.length - 1) {
+                currentQuestionIndex++;
+                showQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        function showResult() {
+            document.getElementById('quizPage').style.display = 'none';
+            document.getElementById('resultPage').style.display = 'block';
+
+            const lovesTastien = answers[25] === 'C';
+            document.getElementById('tastienResult').textContent = lovesTastien ? '你是一个爱吃塔斯汀的人 🍔' : '你是一个不爱吃塔斯汀的人';
+
+            setTimeout(() => {
+                playLaughSound();
+            }, 500);
+
+            setTimeout(() => {
+                showLotteryPopup();
+            }, 1500);
+        }
+
+        function playLaughSound() {
+            try {
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+
+                oscillator.type = 'sawtooth';
+                oscillator.frequency.setValueAtTime(150, audioContext.currentTime);
+                oscillator.frequency.exponentialRampToValueAtTime(300, audioContext.currentTime + 0.15);
+                oscillator.frequency.exponentialRampToValueAtTime(100, audioContext.currentTime + 0.3);
+                oscillator.frequency.exponentialRampToValueAtTime(250, audioContext.currentTime + 0.45);
+                oscillator.frequency.exponentialRampToValueAtTime(80, audioContext.currentTime + 0.6);
+
+                gainNode.gain.setValueAtTime(0.2, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.6);
+
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + 0.6);
+            } catch (e) {
+                console.log('Audio playback failed:', e);
+            }
+        }
+
+        function showLotteryPopup() {
+            document.getElementById('lotteryOverlay').style.display = 'flex';
+        }
+
+        function drawLottery() {
+            document.getElementById('lotteryDrawBtn').style.display = 'none';
+            document.getElementById('lotteryResultCard').style.display = 'block';
+            
+            const randomPrize = prizes[Math.floor(Math.random() * prizes.length)];
+            document.getElementById('lotteryPrize').textContent = randomPrize;
+        }
+
+        function closeLottery() {
+            document.getElementById('lotteryOverlay').style.display = 'none';
+            document.getElementById('lotteryDrawBtn').style.display = 'block';
+            document.getElementById('lotteryResultCard').style.display = 'none';
+        }
+
+        function restartQuiz() {
+            document.getElementById('resultPage').style.display = 'none';
+            document.getElementById('homePage').style.display = 'block';
+            closeLottery();
+        }
+
+        let lastShakeTime = 0;
+        let lastTapTime = 0;
+        let lastPinchTime = 0;
+
+        function showMobileTip(message, type) {
+            const tip = document.getElementById('mobileTip');
+            tip.textContent = message;
+            tip.className = 'mobile-tip ' + type;
+            tip.style.display = 'block';
+            setTimeout(() => {
+                tip.style.display = 'none';
+            }, 2000);
+        }
+
+        function showTapAnimation() {
+            const animation = document.getElementById('tapAnimation');
+            const animations = ['🎉', '😂', '🤪', '😜', '🤣', '😎', '👻', '🌟'];
+            animation.textContent = animations[Math.floor(Math.random() * animations.length)];
+            animation.style.display = 'block';
+            setTimeout(() => {
+                animation.style.display = 'none';
+            }, 600);
+        }
+
+        window.addEventListener('devicemotion', function(event) {
+            const acceleration = event.accelerationIncludingGravity;
+            const now = Date.now();
+            
+            if (now - lastShakeTime > 2000) {
+                const shake = Math.abs(acceleration.x) + Math.abs(acceleration.y) + Math.abs(acceleration.z);
+                
+                if (shake > 30) {
+                    lastShakeTime = now;
+                    showMobileTip('🌍 检测到地震！\n请保持冷静！', 'shake');
+                }
+            }
+        });
+
+        document.addEventListener('dblclick', function(event) {
+            const now = Date.now();
+            if (now - lastTapTime > 2000) {
+                lastTapTime = now;
+                showTapAnimation();
+            }
+        });
+
+        let initialDistance = null;
+        document.addEventListener('touchstart', function(event) {
+            if (event.touches.length === 2) {
+                const touch1 = event.touches[0];
+                const touch2 = event.touches[1];
+                initialDistance = Math.hypot(touch2.clientX - touch1.clientX, touch2.clientY - touch1.clientY);
+            }
+        });
+
+        document.addEventListener('touchmove', function(event) {
+            if (event.touches.length === 2 && initialDistance) {
+                const touch1 = event.touches[0];
+                const touch2 = event.touches[1];
+                const currentDistance = Math.hypot(touch2.clientX - touch1.clientX, touch2.clientY - touch1.clientY);
+                const now = Date.now();
+                
+                if (now - lastPinchTime > 3000) {
+                    if (currentDistance < initialDistance * 0.7) {
+                        lastPinchTime = now;
+                        showMobileTip('🔍 放大你的愚蠢！\n（开玩笑的~）', 'pinch');
+                    }
+                }
+            }
+        });
+
+        document.addEventListener('touchend', function() {
+            initialDistance = null;
+        });
+    </script>
+</body>
+</html>
